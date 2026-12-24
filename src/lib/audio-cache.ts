@@ -26,3 +26,7 @@ export function deleteCachedAudio(name: string, extension = "mp3") {
   const file = new File(Paths.cache, `${name}.${extension}`);
   if (file.exists) file.delete();
 }
+
+export async function readAudioBase64(uri: string) {
+  return new File(uri).base64();
+}

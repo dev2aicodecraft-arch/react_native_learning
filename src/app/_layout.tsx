@@ -58,9 +58,22 @@ function RootNavigator() {
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="(tabs)" />
-        <Stack.Screen name="settings" options={{ presentation: "modal" }} />
+        {/* <Stack.Screen name="settings" options={{ presentation: "modal" }} /> */}
+        <Stack.Screen
+          name="settings"
+          options={{
+            presentation: "formSheet",
+            animation: "slide_from_bottom",
+            sheetAllowedDetents: [0.55, 0.92],
+            sheetInitialDetentIndex: 1,
+            sheetGrabberVisible: true,
+            sheetCornerRadius: 24,
+          }}
+        />
         <Stack.Screen name="new" options={{ presentation: "modal" }} />
         <Stack.Screen name="clone" options={{ presentation: "modal" }} />
+        <Stack.Screen name="record" options={{ presentation: "modal" }} />
+        <Stack.Screen name="generation/[id]" options={{ presentation: "modal" }} />
         <Stack.Screen name="studio" />
         <Stack.Screen name="voices" />
         <Stack.Screen name="library" />

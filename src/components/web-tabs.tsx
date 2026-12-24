@@ -1,18 +1,24 @@
 import { Image } from "expo-image";
 import {
-  Tabs,
   TabList,
+  Tabs,
   TabSlot,
   TabTrigger,
   type TabListProps,
   type TabTriggerSlotProps,
 } from "expo-router/ui";
 import type { ComponentProps } from "react";
-import { Pressable, StyleSheet, Text, useWindowDimensions, View } from "react-native";
+import {
+  Pressable,
+  StyleSheet,
+  Text,
+  useWindowDimensions,
+  View,
+} from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 const PHONE_MAX_WIDTH = 768;
-const ISLAND_CLEARANCE = 88;
+const ISLAND_CLEARANCE = 12;
 
 export default function WebTabs() {
   const { width } = useWindowDimensions();
@@ -21,23 +27,38 @@ export default function WebTabs() {
   return (
     <Tabs>
       <TabSlot
-        style={[
-          styles.slot,
-          isPhone ? styles.slotPhone : styles.slotDesktop,
-        ]}
+        style={[styles.slot, isPhone ? styles.slotPhone : styles.slotDesktop]}
       />
       <TabList asChild>
         <IslandTabList isPhone={isPhone}>
           <TabTrigger name="index" href="/" asChild>
-            <IslandTabButton icon={require("@/assets/images/tabIcons/home.png")}>
+            <IslandTabButton
+              icon={require("@/assets/images/tabIcons/home.png")}
+            >
               Home
             </IslandTabButton>
           </TabTrigger>
-          <TabTrigger name="explore" href="/explore" asChild>
-            <IslandTabButton icon={require("@/assets/images/tabIcons/explore.png")}>
-              Explore
+          <TabTrigger name="Voice" href="/voice" asChild>
+            <IslandTabButton
+              icon={require("@/assets/images/tabIcons/explore.png")}
+            >
+              Voice
             </IslandTabButton>
           </TabTrigger>
+          <TabTrigger name="studio" href="/studio" asChild>
+            <IslandTabButton
+              icon={require("@/assets/images/tabIcons/explore.png")}
+            >
+              Studio
+            </IslandTabButton>
+          </TabTrigger>
+          {/* <TabTrigger name="explore" href="/explore" asChild>
+            <IslandTabButton
+              icon={require("@/assets/images/tabIcons/explore.png")}
+            >
+              Explore
+            </IslandTabButton>
+          </TabTrigger> */}
         </IslandTabList>
       </TabList>
     </Tabs>
@@ -93,7 +114,9 @@ function IslandTabButton({
         source={icon}
         style={[styles.icon, { tintColor: isFocused ? "#ffffff" : "#8e8e93" }]}
       />
-      <Text style={[styles.label, isFocused && styles.labelFocused]}>{children}</Text>
+      <Text style={[styles.label, isFocused && styles.labelFocused]}>
+        {children}
+      </Text>
     </Pressable>
   );
 }
