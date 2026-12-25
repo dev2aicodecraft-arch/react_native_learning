@@ -12,7 +12,7 @@ export default function Settings() {
   const insets = useSafeAreaInsets();
   const { signOut } = useAuth();
   const { user } = useUser();
-  const { pro, limits } = usePlan();
+  const { pro, limits } = usePlan();  
   const upgrade = useUpgrade();
 
   return (
@@ -34,8 +34,8 @@ export default function Settings() {
         {user?.primaryEmailAddress?.emailAddress}
       </Text>
       <Text className="mb-6 text-[15px] font-bold text-ink">
-        {pro ? "Timbr Pro" : "Timbr Free"} · {limits.monthlyVoiceOvers} voice-overs
-        a month
+        {pro ? "Timbr Pro" : "Timbr Free"} · {limits.monthlyVoiceOvers}{" "}
+        voice-overs a month
       </Text>
 
       <Pressable
@@ -54,8 +54,8 @@ export default function Settings() {
       </Pressable>
       {!pro && (
         <Text className="mb-6 text-[13px] text-muted">
-          Pro unlocks {PLAN_LIMITS.pro.monthlyVoiceOvers} voice-overs a month, every
-          accent, and unlimited clones.
+          Pro unlocks {PLAN_LIMITS.pro.monthlyVoiceOvers} voice-overs a month,
+          every accent, and unlimited clones.
         </Text>
       )}
 

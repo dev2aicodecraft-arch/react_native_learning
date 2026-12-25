@@ -2,7 +2,7 @@ import { isClerkAPIResponseError, useSignIn, useSignUp } from "@clerk/expo";
 import { useBiometricCredentials } from "@clerk/expo/biometrics";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import {
   ActivityIndicator,
   KeyboardAvoidingView,
@@ -10,6 +10,7 @@ import {
   Pressable,
   Text,
   TextInput,
+  useWindowDimensions,
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -26,8 +27,56 @@ import {
 } from "@/lib/biometrics";
 import { messageFor } from "@/lib/errors";
 
-const field = "gap-1 rounded-button border border-line bg-card px-3.5 py-2.5";
-const input = "min-h-6 p-0 text-base tracking-normal text-ink";
+const field = "gap-1 rounded-button bg-card px-3.5 py-2.5";
+const desktopField =
+  "gap-1 rounded-button border border-line bg-card px-3.5 py-2.5";
+const input =
+  "min-h-6 p-0 text-base tracking-normal text-ink border-none  outline-none";
+const DESKTOP_MIN_WIDTH = 768;
+
+function AuthFrame({
+  isDesktop,
+  minHeight,
+  insets,
+  centered,
+  children,
+}: {
+  isDesktop: boolean;
+  minHeight: number;
+  insets: { top: number; bottom: number };
+  centered?: boolean;
+  children: ReactNode;
+}) {
+  if (isDesktop) {
+    return (
+      <View className="flex-1 items-center justify-center bg-background px-8 py-10">
+        <View
+          className={`w-full max-w-[560px] gap-4 rounded-[8px] border border-line bg-card px-12 ${
+            centered
+              ? "items-center justify-center py-16"
+              : "justify-start pb-16 pt-20"
+          }`}
+          style={{ minHeight }}
+        >
+          {children}
+        </View>
+      </View>
+    );
+  }
+
+  return (
+    <View
+      className={`flex-1 bg-background px-7 ${
+        centered
+          ? "items-center justify-center gap-[18px]"
+          : "justify-center gap-4"
+      }`}
+      style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}
+    >
+      {children}
+    </View>
+  );
+}
 
 // One screen for both sign in and sign up: try to sign in with the email,
 // and if there's no account yet, ask for a name and sign up instead. Either way Clerk emails a 6-digit code.
@@ -35,6 +84,8 @@ const input = "min-h-6 p-0 text-base tracking-normal text-ink";
 type Step = "biometric" | "email" | "name" | "code";
 
 function isMissingAccount(error: unknown) {
+  if (!error) return false;
+
   if (isClerkAPIResponseError(error)) {
     return error.errors.some(
       (item) => item.code === "form_identifier_not_found",
@@ -51,6 +102,10 @@ function isMissingAccount(error: unknown) {
 
 export default function SignIn() {
   const insets = useSafeAreaInsets();
+  const { width, height } = useWindowDimensions();
+  const isDesktop = Platform.OS === "web" && width >= DESKTOP_MIN_WIDTH;
+  const fieldClass = isDesktop ? desktopField : field;
+  const cardMinHeight = Math.min(460, Math.max(420, height - 80));
   const { signIn } = useSignIn();
   const { signUp } = useSignUp();
   const { getAvailability, signIn: biometricSignIn } =
@@ -63,7 +118,6 @@ export default function SignIn() {
   const [step, setStep] = useState<Step>("email");
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  // Who turned on biometrics on this phone, and what the phone calls it ("Face ID", "fingerprint"…)
   const [biometric, setBiometric] = useState<{
     user: BiometricUser | null;
     label: string;
@@ -83,15 +137,12 @@ export default function SignIn() {
           label: await getBiometryLabel(),
         });
         setStep("biometric");
-      } catch {
-        // Expo Go has no biometrics module, so it stays on the email step
-      }
+      } catch {}
     };
     checkBiometrics();
   }, [getAvailability]);
 
   const finishOptions = {
-    // Stack.Protected in the root layout swaps to the tabs once the session is active
     navigate: () => router.replace("/"),
   };
 
@@ -114,10 +165,14 @@ export default function SignIn() {
       const { error: sendError } = await signIn.emailCode.sendCode({
         emailAddress,
       });
+      // Existing account: Clerk returns error: null, so go to the code step
+      if (!sendError) {
+        setStep("code");
+        return;
+      }
       // New email: ask for their name before creating the account
       if (isMissingAccount(sendError)) return setStep("name");
-      if (sendError) throw sendError;
-      setStep("code");
+      throw sendError;
     });
 
   const createAccount = () =>
@@ -146,7 +201,7 @@ export default function SignIn() {
         if (verifyError) throw verifyError;
         if (signUp.status !== "complete") {
           throw new Error(
-            "Sign-up needs more details. Check the required fields in the Clerk dashboard.",
+            "Sign-up needs more details. Check the required fields.",
           );
         }
         const { error: finalizeError } = await signUp.finalize(finishOptions);
@@ -191,9 +246,11 @@ export default function SignIn() {
     const name = user?.firstName || user?.email.split("@")[0];
     const biometryLabel = biometric?.label ?? "Face ID";
     return (
-      <View
-        className="flex-1 items-center justify-center gap-[18px] bg-background px-7"
-        style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}
+      <AuthFrame
+        isDesktop={isDesktop}
+        minHeight={cardMinHeight}
+        insets={insets}
+        centered
       >
         <Avatar name={name ?? "T"} imageUrl={user?.imageUrl} size={92} />
         <View className="items-center gap-1.5">
@@ -236,7 +293,7 @@ export default function SignIn() {
             Use email instead
           </Text>
         </Pressable>
-      </View>
+      </AuthFrame>
     );
   }
 
@@ -249,19 +306,20 @@ export default function SignIn() {
       className="flex-1 bg-background"
       behavior={Platform.OS === "ios" ? "padding" : undefined}
     >
-      <View
-        className="flex-1 justify-center gap-4 px-7"
-        style={{ paddingTop: insets.top, paddingBottom: insets.bottom + 16 }}
+      <AuthFrame
+        isDesktop={isDesktop}
+        minHeight={cardMinHeight}
+        insets={insets}
       >
         <View className="mb-2 gap-3">
-          <Wordmark height={35} color={colors.ink} />
+          <Wordmark height={35} color={colors.header} />
           <Text className="text-[17px] text-muted">
             Your ideas, voiced in minutes.
           </Text>
         </View>
 
         {step === "email" && (
-          <View className={field}>
+          <View className={fieldClass}>
             <Text className="text-[13px] text-muted">Email</Text>
             <TextInput
               value={email}
@@ -288,7 +346,7 @@ export default function SignIn() {
               <Text className="text-[13px] text-muted">{emailAddress}</Text>
             </View>
             <View className="flex-row gap-2.5">
-              <View className={`${field} flex-1`}>
+              <View className={`${fieldClass} flex-1`}>
                 <Text className="text-[13px] text-muted">First name</Text>
                 <TextInput
                   value={firstName}
@@ -301,7 +359,7 @@ export default function SignIn() {
                   className={input}
                 />
               </View>
-              <View className={`${field} flex-1`}>
+              <View className={`${fieldClass} flex-1`}>
                 <Text className="text-[13px] text-muted">Last name</Text>
                 <TextInput
                   value={lastName}
@@ -360,7 +418,7 @@ export default function SignIn() {
             </Text>
           </Pressable>
         )}
-      </View>
+      </AuthFrame>
     </KeyboardAvoidingView>
   );
 }

@@ -4,6 +4,7 @@ const colors = {
   "card-muted": "#eef0f4",
   line: "#e2e5ea",
   ink: "#15171b",
+  header: "#0642ba",
   muted: "#676e79",
   accent: "#2f5fe0",
   "accent-soft": "rgba(47, 95, 224, 0.10)",

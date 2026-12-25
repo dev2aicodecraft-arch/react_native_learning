@@ -131,8 +131,14 @@ export default function Home() {
         contentInsetAdjustmentBehavior="automatic"
         // Bottom padding leaves room for the floating "+" so the last card isn't hidden behind it
         contentContainerClassName="gap-2.5 px-4 pt-4 pb-[110px]"
-        contentContainerStyle={Platform.OS === "android" ? { paddingTop: insets.top + 16 } : undefined}
-        refreshControl={<RefreshControl refreshing={refreshing} onRefresh={refresh} />}
+        contentContainerStyle={
+          Platform.OS === "android"
+            ? { paddingTop: insets.top + 16 }
+            : undefined
+        }
+        refreshControl={
+          <RefreshControl refreshing={refreshing} onRefresh={refresh} />
+        }
       >
         <View className="mb-2 gap-3 px-1">
           <View className="flex-row items-center justify-between">
@@ -143,19 +149,29 @@ export default function Home() {
               onPress={() => router.push("/settings")}
               className="active:opacity-80"
             >
-              <Avatar name={name} imageUrl={user?.hasImage ? user.imageUrl : null} />
+              <Avatar
+                name={name}
+                imageUrl={user?.hasImage ? user.imageUrl : null}
+              />
             </Pressable>
           </View>
           <View className="gap-0.5">
-            <Text className="text-2xl font-extrabold tracking-[-0.4px] text-ink" numberOfLines={1}>
+            <Text
+              className="text-2xl font-extrabold tracking-[-0.4px] text-ink"
+              numberOfLines={1}
+            >
               {greeting()}, {name}
             </Text>
-            <Text className="text-[15px] text-muted">What should we voice today?</Text>
+            <Text className="text-[15px] text-muted">
+              What should we voice today?
+            </Text>
           </View>
         </View>
 
         {loadFailed && (
-          <Text className="px-1 text-sm text-danger">Couldn&apos;t load everything. Pull down to try again.</Text>
+          <Text className="px-1 text-sm text-danger">
+            Couldn&apos;t load everything. Pull down to try again.
+          </Text>
         )}
 
         <Pressable
@@ -166,15 +182,33 @@ export default function Home() {
           {/* A studio mic, faded into the button blue on the left so the text stays readable */}
           <Image
             source={require("@/assets/images/new-voice-over.jpg")}
-            style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0 }}
+            style={{
+              position: "absolute",
+              top: 0,
+              right: 0,
+              bottom: 0,
+              left: 0,
+            }}
             contentFit="cover"
             contentPosition="right"
           />
           <View className="mb-1.5 h-11 w-11 items-center justify-center rounded-button bg-white/20">
-            <SymbolView name={{ ios: "mic.fill", android: "mic" }} size={22} tintColor={colors["on-button"]} />
+            <SymbolView
+              name={{
+                ios: "mic.fill",
+                android: "mic",
+                web: "mic",
+              }}
+              size={22}
+              tintColor={colors["on-button"]}
+            />
           </View>
-          <Text className="text-xl font-bold text-on-button">New voice-over</Text>
-          <Text className="text-sm text-white/90">Describe it, the agent does the rest</Text>
+          <Text className="text-xl font-bold text-on-button">
+            New voice-over
+          </Text>
+          <Text className="text-sm text-white/90">
+            Describe it, the agent does the rest
+          </Text>
         </Pressable>
 
         <View className="flex-row gap-2.5">
@@ -182,13 +216,22 @@ export default function Home() {
             <Text className="text-[13px] text-muted">This month</Text>
             <Text className="text-[32px] font-extrabold tracking-[-0.6px] text-ink">
               {usage.data?.left ?? "–"}
-              <Text className="text-[15px] font-semibold text-muted"> left</Text>
+              <Text className="text-[15px] font-semibold text-muted">
+                {" "}
+                left
+              </Text>
             </Text>
-            <Text className="text-[13px] text-muted">of {usage.data?.limit ?? "–"} voice-overs</Text>
+            <Text className="text-[13px] text-muted">
+              of {usage.data?.limit ?? "–"} voice-overs
+            </Text>
             <View className="mt-0.5 h-1.5 overflow-hidden rounded-full bg-line">
               <View
                 className="h-full bg-accent"
-                style={{ width: usage.data ? `${(usage.data.left / usage.data.limit) * 100}%` : 0 }}
+                style={{
+                  width: usage.data
+                    ? `${(usage.data.left / usage.data.limit) * 100}%`
+                    : 0,
+                }}
               />
             </View>
           </View>
@@ -201,16 +244,37 @@ export default function Home() {
             {/* The clone's photo, darkened so the white text stays readable */}
             {clonePhoto && (
               <>
-                <Image source={{ uri: clonePhoto }} style={StyleSheet.absoluteFill} contentFit="cover" />
+                <Image
+                  source={{ uri: clonePhoto }}
+                  style={StyleSheet.absoluteFill}
+                  contentFit="cover"
+                />
                 <View className="absolute inset-0 bg-black/45" />
               </>
             )}
-            <Text className={`text-[13px] ${clonePhoto ? "text-white/85" : "text-muted"}`}>Your voice</Text>
-            <Text className={`text-base font-bold ${clonePhoto ? "text-white" : "text-ink"}`} numberOfLines={1}>
+            <Text
+              className={`text-[13px] ${clonePhoto ? "text-white/85" : "text-muted"}`}
+            >
+              Your voice
+            </Text>
+            <Text
+              className={`text-base font-bold ${clonePhoto ? "text-white" : "text-ink"}`}
+              numberOfLines={1}
+            >
               {clone ? `${clone.name} (cloned)` : "Clone your voice"}
             </Text>
-            <Waveform bars={20} height={26} seed={9} barWidth={3} color={clonePhoto ? "#ffffff" : clone ? undefined : colors.line} />
-            <Text className={`text-[13px] ${clonePhoto ? "text-white/85" : "text-muted"}`}>{clone ? "Ready to use" : "10 to 20 seconds of you"}</Text>
+            <Waveform
+              bars={20}
+              height={26}
+              seed={9}
+              barWidth={3}
+              color={clonePhoto ? "#ffffff" : clone ? undefined : colors.line}
+            />
+            <Text
+              className={`text-[13px] ${clonePhoto ? "text-white/85" : "text-muted"}`}
+            >
+              {clone ? "Ready to use" : "10 to 20 seconds of you"}
+            </Text>
           </Pressable>
         </View>
 
@@ -219,9 +283,12 @@ export default function Home() {
           <View className="flex-row items-center gap-3 overflow-hidden rounded-tile bg-ink py-2.5 pl-2 pr-3">
             <Timbo state="done" size={40} />
             <View className="flex-1">
-              <Text className="text-[15px] font-bold text-white">Timbr Pro · $9.99/mo</Text>
+              <Text className="text-[15px] font-bold text-white">
+                Timbr Pro · $9.99/mo
+              </Text>
               <Text className="text-xs text-white/75" numberOfLines={1}>
-                {PLAN_LIMITS.pro.monthlyVoiceOvers} a month, {ACCENTS.length} accents, unlimited clones
+                {PLAN_LIMITS.pro.monthlyVoiceOvers} a month, {ACCENTS.length}{" "}
+                accents, unlimited clones
               </Text>
             </View>
             <Pressable
@@ -230,14 +297,20 @@ export default function Home() {
               disabled={upgrade.isPending}
               className="h-9 min-w-[84px] items-center justify-center rounded-[10px] bg-white px-3 active:opacity-80"
             >
-              {upgrade.isPending ? <ActivityIndicator color={colors.ink} /> : <Text className="text-sm font-extrabold text-ink">Upgrade</Text>}
+              {upgrade.isPending ? (
+                <ActivityIndicator color={colors.ink} />
+              ) : (
+                <Text className="text-sm font-extrabold text-ink">Upgrade</Text>
+              )}
             </Pressable>
           </View>
         )}
 
         {unfinished && (
           <>
-            <Text className="mt-2 px-1 text-lg font-bold text-ink">Continue where you left off</Text>
+            <Text className="mt-2 px-1 text-lg font-bold text-ink">
+              Continue where you left off
+            </Text>
             <Animated.View style={pulse}>
               <Pressable
                 accessibilityRole="button"
@@ -246,7 +319,10 @@ export default function Home() {
                 className="flex-row items-center gap-3 bg-card p-3.5 active:opacity-80"
               >
                 <View className="flex-1 gap-0.5">
-                  <Text className="text-base font-bold text-ink" numberOfLines={1}>
+                  <Text
+                    className="text-base font-bold text-ink"
+                    numberOfLines={1}
+                  >
                     {unfinished.title}
                   </Text>
                   <Text className="text-[13px] text-muted" numberOfLines={1}>
@@ -263,36 +339,62 @@ export default function Home() {
           <>
             <View className="mt-2 flex-row items-baseline justify-between px-1">
               <Text className="text-lg font-bold text-ink">Recent</Text>
-              <Pressable accessibilityRole="button" onPress={() => router.navigate("/library")} hitSlop={8}>
-                <Text className="text-sm font-semibold text-accent">See all</Text>
+              <Pressable
+                accessibilityRole="button"
+                onPress={() => router.navigate("/library")}
+                hitSlop={8}
+              >
+                <Text className="text-sm font-semibold text-accent">
+                  See all
+                </Text>
               </Pressable>
             </View>
 
             {recent.map((project) => {
               const clip = project.clip;
               return (
-                <SwipeToDelete key={project.id} onDelete={() => confirmDelete(project)}>
+                <SwipeToDelete
+                  key={project.id}
+                  onDelete={() => confirmDelete(project)}
+                >
                   <Pressable
                     accessibilityRole="button"
-                    accessibilityHint={clip ? "Opens the player" : "Opens the chat in Studio"}
+                    accessibilityHint={
+                      clip ? "Opens the player" : "Opens the chat in Studio"
+                    }
                     // A recording opens its player; a draft or an unrecorded script opens its chat
                     onPress={() =>
-                      clip ? router.push({ pathname: "/generation/[id]", params: { id: clip.id } }) : openProject(project.id)
+                      clip
+                        ? router.push({
+                            pathname: "/generation/[id]",
+                            params: { id: clip.id },
+                          })
+                        : openProject(project.id)
                     }
                     className={`${tile} flex-row items-center gap-3 active:opacity-80`}
                   >
                     <View className="flex-1 gap-0.5">
-                      <Text className="text-base font-bold text-ink" numberOfLines={1}>
+                      <Text
+                        className="text-base font-bold text-ink"
+                        numberOfLines={1}
+                      >
                         {project.title}
                       </Text>
-                      <Text className="text-[13px] text-muted" numberOfLines={1}>
+                      <Text
+                        className="text-[13px] text-muted"
+                        numberOfLines={1}
+                      >
                         {projectLine(project)}
                       </Text>
                     </View>
                     {project.status !== "DRAFT" && clip ? (
                       // The whole row opens the player; the button just shows it's playable
                       <View className="h-9 w-9 items-center justify-center rounded-full bg-button">
-                        <SymbolView name={{ ios: "play.fill", android: "play_arrow" }} size={14} tintColor={colors["on-button"]} />
+                        <SymbolView
+                          name={{ ios: "play.fill", android: "play_arrow" }}
+                          size={14}
+                          tintColor={colors["on-button"]}
+                        />
                       </View>
                     ) : (
                       <StatusTag project={project} />
