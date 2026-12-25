@@ -203,8 +203,6 @@ function EmptyStudio() {
   const [idea, setIdea] = useState("");
   const createProject = useCreateProject();
 
-  const keyboardOverlap = useKeyboardOverlap();
-
   const start = () => {
     const brief = idea.trim();
     if (!brief || createProject.isPending) return;
@@ -232,6 +230,7 @@ function EmptyStudio() {
     <KeyboardAvoidingView
       className="flex-1 bg-background"
       behavior={Platform.OS === "web" ? undefined : "padding"}
+    >
       <ScrollView
         className="flex-1"
         contentContainerClassName="gap-3 px-4 pb-4"
@@ -365,8 +364,6 @@ function StudioSession({
   const [message, setMessage] = useState("");
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const input = useRef<ComponentRef<typeof TextInput>>(null);
-
-  const send = () => {
 
   const send = () => {
     const text = message.trim();
