@@ -7,7 +7,7 @@ import {
   type TabListProps,
   type TabTriggerSlotProps,
 } from "expo-router/ui";
-import type { ComponentProps } from "react";
+import { useEffect, useRef, useState, type ComponentProps } from "react";
 import {
   Pressable,
   StyleSheet,
@@ -65,6 +65,42 @@ export default function WebTabs() {
   );
 }
 
+// Mobile browsers move a bottom bar up when the keyboard opens. Push it back down
+// by the covered height so Home, Voice, Studio, and Explore stay put.
+function useKeyboardCoveredHeight(enabled: boolean) {
+  const startHeight = useRef(0);
+  const [covered, setCovered] = useState(0);
+
+  useEffect(() => {
+    if (!enabled || typeof window === "undefined") return;
+    startHeight.current = window.innerHeight;
+
+    const update = () => {
+      const viewport = window.visualViewport;
+      const visibleBottom = viewport
+        ? viewport.offsetTop + viewport.height
+        : window.innerHeight;
+      // A closed keyboard leaves the visible area nearly as tall as the window.
+      if (window.innerHeight - visibleBottom < 80) {
+        startHeight.current = window.innerHeight;
+      }
+      setCovered(Math.max(0, startHeight.current - visibleBottom));
+    };
+
+    update();
+    window.visualViewport?.addEventListener("resize", update);
+    window.visualViewport?.addEventListener("scroll", update);
+    window.addEventListener("resize", update);
+    return () => {
+      window.visualViewport?.removeEventListener("resize", update);
+      window.visualViewport?.removeEventListener("scroll", update);
+      window.removeEventListener("resize", update);
+    };
+  }, [enabled]);
+
+  return covered;
+}
+
 function IslandTabList({
   isPhone,
   children,
@@ -72,6 +108,7 @@ function IslandTabList({
   ...props
 }: TabListProps & { isPhone: boolean }) {
   const insets = useSafeAreaInsets();
+  const keyboardCovered = useKeyboardCoveredHeight(isPhone);
 
   return (
     <View
@@ -81,7 +118,7 @@ function IslandTabList({
         style,
         styles.dock,
         isPhone
-          ? { bottom: Math.max(insets.bottom, 12) }
+          ? { bottom: Math.max(insets.bottom, 12) - keyboardCovered }
           : { top: Math.max(insets.top, 12) },
       ]}
     >

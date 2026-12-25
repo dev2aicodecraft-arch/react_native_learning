@@ -35,6 +35,14 @@ export default function RootLayout() {
   );
 }
 
+const FloatingButtonSheet = {
+  presentation: "formSheet" as const,
+  animation: "slide_from_bottom" as const,
+  sheetAllowedDetents: [0.55, 0.92],
+  sheetInitialDetentIndex: 1,
+  sheetGrabberVisible: true,
+  sheetCornerRadius: 24,
+};
 function RootNavigator() {
   const { isLoaded, isSignedIn } = useAuth();
   // Runs on web and native as soon as Clerk has a session, including Settings and other stack screens
@@ -54,28 +62,21 @@ function RootNavigator() {
   return (
     <Stack screenOptions={{ headerShown: false }}>
       {/* Browser checkout from the native app. Clerk SSO may land here before a web session exists. */}
-      <Stack.Screen name="upgrade" />
+      <Stack.Screen name="upgrade" options={FloatingButtonSheet} />
       <Stack.Protected guard={!isSignedIn}>
         <Stack.Screen name="sign-in" />
       </Stack.Protected>
       <Stack.Protected guard={isSignedIn}>
         <Stack.Screen name="(tabs)" />
         {/* <Stack.Screen name="settings" options={{ presentation: "modal" }} /> */}
-        <Stack.Screen
-          name="settings"
-          options={{
-            presentation: "formSheet",
-            animation: "slide_from_bottom",
-            sheetAllowedDetents: [0.55, 0.92],
-            sheetInitialDetentIndex: 1,
-            sheetGrabberVisible: true,
-            sheetCornerRadius: 24,
-          }}
-        />
-        <Stack.Screen name="new" options={{ presentation: "modal" }} />
+        <Stack.Screen name="settings" options={FloatingButtonSheet} />
+        <Stack.Screen name="new" options={FloatingButtonSheet} />
         <Stack.Screen name="clone" options={{ presentation: "modal" }} />
         <Stack.Screen name="record" options={{ presentation: "modal" }} />
-        <Stack.Screen name="generation/[id]" options={{ presentation: "modal" }} />
+        <Stack.Screen
+          name="generation/[id]"
+          options={{ presentation: "modal" }}
+        />
         <Stack.Screen name="voices" />
         <Stack.Screen name="library" />
       </Stack.Protected>

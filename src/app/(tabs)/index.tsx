@@ -3,7 +3,16 @@ import { Image } from "expo-image";
 import { router } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import { useEffect, useState } from "react";
-import { ActivityIndicator, Platform, Pressable, RefreshControl, ScrollView, StyleSheet, Text, View } from "react-native";
+import {
+  ActivityIndicator,
+  Platform,
+  Pressable,
+  RefreshControl,
+  ScrollView,
+  StyleSheet,
+  Text,
+  View,
+} from "react-native";
 import Animated from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
@@ -32,13 +41,15 @@ import { ACCENTS } from "@/lib/voices";
 import { openProject, useStudioStore } from "@/store/studio-store";
 
 const tile = "gap-1.5 rounded-tile border border-line bg-card p-3.5";
-
-// The "Continue where you left off" card's border fades between a light and the full accent blue
+const appName = process.env.EXPO_PUBLIC_APP_NAME;
 const pulse = {
   borderRadius: 22,
   borderWidth: 1.5,
   overflow: "hidden",
-  animationName: { from: { borderColor: "rgba(47, 95, 224, 0.3)" }, to: { borderColor: colors.accent } },
+  animationName: {
+    from: { borderColor: "rgba(47, 95, 224, 0.3)" },
+    to: { borderColor: colors.accent },
+  },
   animationDuration: "1.2s",
   animationTimingFunction: "ease-in-out",
   animationIterationCount: "infinite",
@@ -67,9 +78,13 @@ function projectLine(project: LibraryProject) {
 
 function StatusTag({ project }: { project: LibraryProject }) {
   return project.status === "DRAFT" ? (
-    <Text className="overflow-hidden rounded-tag bg-warn-soft px-2 py-[3px] text-xs font-bold text-warn">Draft</Text>
+    <Text className="overflow-hidden rounded-tag bg-warn-soft px-2 py-[3px] text-xs font-bold text-warn">
+      Draft
+    </Text>
   ) : (
-    <Text className="overflow-hidden rounded-tag bg-ok-soft px-2 py-[3px] text-xs font-bold text-ok">Script approved</Text>
+    <Text className="overflow-hidden rounded-tag bg-ok-soft px-2 py-[3px] text-xs font-bold text-ok">
+      Script approved
+    </Text>
   );
 }
 
@@ -81,7 +96,6 @@ export default function Home() {
   const confirmDelete = useConfirmDeleteProject();
   const usage = useUsageQuery();
 
-
   const { pro } = usePlan();
   const upgrade = useUpgrade();
 
@@ -91,14 +105,20 @@ export default function Home() {
 
   // The newest project that isn't finished: a draft, or an approved script with no recording yet.
   // The list is newest first, so it's the first match; Recent shows the others.
-  const unfinished = projects.data?.find((project) => project.status === "DRAFT" || !project.clip);
-  const recent = (projects.data ?? []).filter((project) => project !== unfinished).slice(0, 4);
+  const unfinished = projects.data?.find(
+    (project) => project.status === "DRAFT" || !project.clip,
+  );
+  const recent = (projects.data ?? [])
+    .filter((project) => project !== unfinished)
+    .slice(0, 4);
   // The selected voice when it's a clone, else the clone picked last (or your first) while a library voice is selected
   const selectedVoice = useStudioStore((state) => state.voice);
   const lastClone = useStudioStore((state) => state.clone);
   const clones = voices.data ?? [];
   const clone =
-    clones.find((voice) => voice.id === selectedVoice) ?? clones.find((voice) => voice.id === lastClone) ?? clones[0];
+    clones.find((voice) => voice.id === selectedVoice) ??
+    clones.find((voice) => voice.id === lastClone) ??
+    clones[0];
   // A signed link to the clone's photo in the private bucket, when it has one
   const clonePhoto = useAudioUrlQuery(clone?.photo_path).data;
   const loadFailed = projects.isError || usage.isError || voices.isError;
@@ -127,9 +147,7 @@ export default function Home() {
   return (
     <View className="flex-1 bg-background">
       <ScrollView
-        // iOS adds the status bar and tab bar insets to the first scroll view itself
         contentInsetAdjustmentBehavior="automatic"
-        // Bottom padding leaves room for the floating "+" so the last card isn't hidden behind it
         contentContainerClassName="gap-2.5 px-4 pt-4 pb-[110px]"
         contentContainerStyle={
           Platform.OS === "android"
@@ -284,7 +302,7 @@ export default function Home() {
             <Timbo state="done" size={40} />
             <View className="flex-1">
               <Text className="text-[15px] font-bold text-white">
-                Timbr Pro · $9.99/mo
+                {appName} Pro · $9.99/mo
               </Text>
               <Text className="text-xs text-white/75" numberOfLines={1}>
                 {PLAN_LIMITS.pro.monthlyVoiceOvers} a month, {ACCENTS.length}{" "}

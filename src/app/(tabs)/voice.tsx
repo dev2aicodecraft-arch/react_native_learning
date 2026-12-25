@@ -25,20 +25,22 @@ function PlayButton({
   playing,
   loading,
   onPress,
+  disabled,
 }: {
   playing: boolean;
   loading: boolean;
   light?: boolean;
   onPress: () => void;
+  disabled?: boolean;
 }) {
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={playing ? "Pause preview" : "Play preview"}
       onPress={onPress}
-      disabled={loading}
+      disabled={loading || disabled}
       hitSlop={6}
-      className={`h-10 w-10 items-center justify-center rounded-full active:opacity-80 bg-blue-600`}
+      className={`h-10 w-10 items-center justify-center rounded-full active:opacity-80 ${disabled ? "bg-blue-300" : "bg-blue-600"}`}
     >
       {loading ? (
         <ActivityIndicator color={"#ffffff"} />
@@ -89,9 +91,15 @@ export default function Voice() {
     );
   };
 
-  const play = async (voiceId: string) => {
+  
+  const play = async (voice: LibraryVoice) => {
+    if (locked(voice)) {
+      choose(voice);
+      return;
+    }
+
     try {
-      await preview.toggle(voiceId);
+      await preview.toggle(voice.id);
     } catch (error) {
       Alert.alert("Couldn't play the preview", messageFor(error));
     }
@@ -189,9 +197,10 @@ export default function Voice() {
                 </View>
               </Pressable>
               <PlayButton
+                disabled={locked(voice)}
                 playing={preview.playingId === voice.id}
                 loading={preview.loadingId === voice.id}
-                onPress={() => play(voice.id)}
+                onPress={() => play(voice)}
               />
             </View>
           ))}
