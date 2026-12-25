@@ -9,6 +9,7 @@ import * as SplashScreen from "expo-splash-screen";
 import { useEffect } from "react";
 import { GestureHandlerRootView } from "react-native-gesture-handler";
 
+import { useSyncPlanVoices } from "@/hooks/use-sync-plan-voices";
 import { useUserSync } from "@/hooks/use-user-sync";
 
 SplashScreen.preventAutoHideAsync();
@@ -38,6 +39,7 @@ function RootNavigator() {
   const { isLoaded, isSignedIn } = useAuth();
   // Runs on web and native as soon as Clerk has a session, including Settings and other stack screens
   useUserSync();
+  useSyncPlanVoices();
 
   useEffect(() => {
     if (isLoaded) {

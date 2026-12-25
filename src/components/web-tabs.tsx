@@ -52,13 +52,13 @@ export default function WebTabs() {
               Studio
             </IslandTabButton>
           </TabTrigger>
-          {/* <TabTrigger name="explore" href="/explore" asChild>
+          <TabTrigger name="explore" href="/explore" asChild>
             <IslandTabButton
               icon={require("@/assets/images/tabIcons/explore.png")}
             >
               Explore
             </IslandTabButton>
-          </TabTrigger> */}
+          </TabTrigger>
         </IslandTabList>
       </TabList>
     </Tabs>

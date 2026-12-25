@@ -60,6 +60,7 @@ export async function createVoice(
     extension,
     preview,
     photo,
+    maxVoices,
   }: {
     name: string;
     count: number;
@@ -67,8 +68,18 @@ export async function createVoice(
     extension: string;
     preview: ArrayBuffer;
     photo?: ArrayBuffer;
+    maxVoices: number;
   },
 ) {
+  const existing = await getVoices(supabase, userId);
+  if (existing.length >= maxVoices) {
+    throw new Error(
+      maxVoices === 1
+        ? "Free includes one cloned voice. Delete yours to record it again, or get unlimited clones with Pro."
+        : "You've reached this plan's clone limit.",
+    );
+  }
+
   const { data, error } = await supabase
     .from("voices")
     .insert({

@@ -1,15 +1,18 @@
 import { SymbolView } from "expo-symbols";
-import { useState } from "react";
-import { ActivityIndicator, Pressable, Text, View } from "react-native";
+import { useEffect, useState } from "react";
+import { ActivityIndicator, Alert, Pressable, Text, View } from "react-native";
 
 import { Chip } from "@/components/chip";
 import { VoiceAvatar } from "@/components/voice-avtar";
 import { useVoicesQuery } from "@/hooks/queries/use-voices-query";
 import { usePlan } from "@/hooks/use-plan";
+import { useUpgrade } from "@/hooks/use-upgrade";
 import { useVoiceInfo } from "@/hooks/use-voice-info";
 import { useVoicePreview } from "@/hooks/use-voice-preview";
+import { canUseVoice } from "@/lib/plans";
 import {
   ACCENTS,
+  DEFAULT_VOICE,
   findLibraryVoice,
   LIBRARY_VOICES,
   type Accent,
@@ -26,7 +29,10 @@ export function VoicePicker({
   onChange?: (voice: string) => void;
 }) {
   const { pro } = usePlan();
-  const clones = useVoicesQuery().data ?? [];
+  const upgrade = useUpgrade();
+  const voicesQuery = useVoicesQuery();
+  const clones = voicesQuery.data ?? [];
+  const cloneIds = clones.map((clone) => clone.id);
   const storeVoice = useStudioStore((state) => state.voice);
   const setStoreVoice = useStudioStore((state) => state.setVoice);
   const selected = value ?? storeVoice;
@@ -47,6 +53,13 @@ export function VoicePicker({
     ...voiceInfo(id),
   }));
 
+  // A Pro voice left in the store after a downgrade is not selectable on Free
+  useEffect(() => {
+    if (!voicesQuery.data) return;
+    if (canUseVoice(selected, pro, cloneIds)) return;
+    setVoice(onChange ? LIBRARY_VOICES[1].id : DEFAULT_VOICE.id);
+  }, [cloneIds, onChange, pro, selected, setVoice, voicesQuery.data]);
+
   const chooseAccent = (next: Accent) => {
     setAccent(next);
     const current = findLibraryVoice(selected);
@@ -56,6 +69,17 @@ export function VoicePicker({
   };
 
   const choose = (voiceId: string) => {
+    if (!canUseVoice(voiceId, pro, cloneIds)) {
+      Alert.alert(
+        "This voice is on Pro",
+        "Upgrade to record with every library voice and accent.",
+        [
+          { text: "Not now", style: "cancel" },
+          { text: "See Pro", onPress: () => upgrade.mutate() },
+        ],
+      );
+      return;
+    }
     setVoice(voiceId);
     preview.toggle(voiceId).catch(() => {});
   };

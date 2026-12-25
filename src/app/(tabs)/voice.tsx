@@ -1,5 +1,8 @@
 import { Chip } from "@/components/chip";
 import { VoiceAvatar } from "@/components/voice-avtar";
+import { useStartClone } from "@/hooks/mutations/use-voice-mutations";
+import { usePlan } from "@/hooks/use-plan";
+import { useUpgrade } from "@/hooks/use-upgrade";
 import { useVoiceInfo } from "@/hooks/use-voice-info";
 import { useVoicePreview } from "@/hooks/use-voice-preview";
 import { messageFor } from "@/lib/errors";
@@ -17,8 +20,6 @@ import {
   View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-
-import { usePlan } from "@/hooks/use-plan";
 
 function PlayButton({
   playing,
@@ -61,9 +62,12 @@ export default function Voice() {
   const [accent, setAccent] = useState<string | null>(null);
   const voiceInfo = useVoiceInfo();
   const preview = useVoicePreview();
-  const { pro, limits } = usePlan();
+  const { pro } = usePlan();
+  const upgrade = useUpgrade();
+  const startClone = useStartClone();
   const setVoice = useStudioStore((state) => state.setVoice);
   const locked = (voice: LibraryVoice) => !voice.free && !pro;
+  const freeCount = LIBRARY_VOICES.filter((voice) => voice.free).length;
   const libraryVoices = LIBRARY_VOICES.filter(
     (voice) => !accent || voice.accent === accent,
   );
@@ -71,7 +75,18 @@ export default function Voice() {
   const library = useStudioStore((state) => state.library);
 
   const choose = (voice: LibraryVoice) => {
-    if (!locked(voice)) setVoice(voice.id);
+    if (!locked(voice)) {
+      setVoice(voice.id);
+      return;
+    }
+    Alert.alert(
+      `${voice.name} is on Pro`,
+      "Free includes 3 library voices. Upgrade to unlock every accent and voice.",
+      [
+        { text: "Not now", style: "cancel" },
+        { text: "See Pro", onPress: () => upgrade.mutate() },
+      ],
+    );
   };
 
   const play = async (voiceId: string) => {
@@ -99,7 +114,7 @@ export default function Voice() {
           </Text>
           <Pressable
             accessibilityRole="button"
-            // onPress={startClone}
+            onPress={startClone}
             className="rounded-tag bg-accent-soft px-2.5 py-1 active:opacity-80"
           >
             <Text className="text-sm font-bold text-accent">+ Clone</Text>
@@ -109,10 +124,9 @@ export default function Voice() {
         <View className="flex-row items-baseline justify-between px-5 pt-3">
           <Text className="text-lg font-bold text-ink">Library voices</Text>
           <Text className="text-[13px] text-muted">
-            {/* {pro
+            {pro
               ? "All unlocked"
-              : `${freeCount} free · ${LIBRARY_VOICES.length - freeCount} with Pro`} */}
-            Pro
+              : `${freeCount} free · ${LIBRARY_VOICES.length - freeCount} with Pro`}
           </Text>
         </View>
 
@@ -146,7 +160,10 @@ export default function Voice() {
             >
               <Pressable
                 accessibilityRole="button"
-                accessibilityState={{ selected: library === voice.id }}
+                accessibilityState={{
+                  selected: library === voice.id,
+                  disabled: locked(voice),
+                }}
                 onPress={() => choose(voice)}
                 className="flex-1 flex-row items-center gap-3 active:bg-card-muted"
               >
@@ -160,6 +177,11 @@ export default function Voice() {
                     <Text className="text-base font-bold text-ink">
                       {voice.name}
                     </Text>
+                    {locked(voice) && (
+                      <Text className="overflow-hidden rounded-tag bg-accent-soft px-2 py-[3px] text-xs font-bold text-accent">
+                        Pro
+                      </Text>
+                    )}
                   </View>
                   <Text className="text-[13px] text-muted">
                     {voice.style} · {voice.accent} {voice.gender.toLowerCase()}

@@ -11,32 +11,32 @@ import { useStudioStore } from "@/store/studio-store";
 import { useFocusEffect } from "expo-router";
 import { SymbolView } from "expo-symbols";
 import {
-    ComponentRef,
-    Ref,
-    useCallback,
-    useEffect,
-    useRef,
-    useState,
+  ComponentRef,
+  Ref,
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
 } from "react";
 import {
-    ActivityIndicator,
-    Alert,
-    Keyboard,
-    KeyboardAvoidingView,
-    Platform,
-    Pressable,
-    ScrollView,
-    Text,
-    TextInput,
-    View,
+  ActivityIndicator,
+  Alert,
+  Keyboard,
+  KeyboardAvoidingView,
+  Platform,
+  Pressable,
+  ScrollView,
+  Text,
+  TextInput,
+  View,
 } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { SafeAreaView } from "react-native-screens/experimental";
 // import { watch } from "@/lib/watch";
 import { VoiceAvatar } from "@/components/voice-avtar";
 import {
-    useMessagesQuery,
-    useProjectQuery,
+  useMessagesQuery,
+  useProjectQuery,
 } from "@/hooks/queries/use-projects-query";
 import { useVoiceInfo } from "@/hooks/use-voice-info";
 import { isDialogue, parseDialogue } from "@/lib/dialogue";
