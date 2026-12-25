@@ -1,6 +1,13 @@
+import { Platform } from "react-native";
 import { NativeTabs } from "expo-router/native-tabs";
 
+import WebTabs from "@/components/web-tabs";
+
 export default function TabLayout() {
+  if (Platform.OS === "web") {
+    return <WebTabs />;
+  }
+
   return (
     <NativeTabs>
       <NativeTabs.Trigger name="index">

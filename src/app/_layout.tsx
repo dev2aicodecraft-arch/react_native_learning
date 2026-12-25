@@ -76,7 +76,6 @@ function RootNavigator() {
         <Stack.Screen name="clone" options={{ presentation: "modal" }} />
         <Stack.Screen name="record" options={{ presentation: "modal" }} />
         <Stack.Screen name="generation/[id]" options={{ presentation: "modal" }} />
-        <Stack.Screen name="studio" />
         <Stack.Screen name="voices" />
         <Stack.Screen name="library" />
       </Stack.Protected>
